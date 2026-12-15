@@ -9,25 +9,25 @@ marqo.set_log_level("INFO")
 class TestLogging(MarqoTestCase):
     @staticmethod
     def _get_docs_to_index():
+        # Integer IDs trigger per-document errors in the second and third batches of five.
         return [
-            # 5 OK docs:
             {"_id": "123", "Title": "Moon person"},
             {"_id": "124", "Title": "Shark island"},
             {"_id": "125", "Title": "3 people in a bar"},
-            {"_id": "125", "Title": "4 people in a bar"},
+            {"_id": "128", "Title": "4 people in a bar"},
             {"_id": "101", "Title": "blach"},
 
             {"_id": "102", "Title": "blach"},
-            {"_id": "126", "Title": "https://marqo.ai/this_image_doesnt_exist.png"},  # bad
+            {"_id": 126, "Title": "Invalid ID"},
             {"_id": "103", "Title": "ooditty the second"},
             {"_id": "104", "Title": "wolol the second"},
             {"_id": "105", "Title": "strange the second"},
 
-            {"_id": "127", "Title": "https://marqo.ai/this_image_doesnt_exist.png"},  # bad as well
+            {"_id": 127, "Title": "Invalid ID"},
             {"_id": "106", "Title": "blach"},
             {"_id": "108", "Title": "blach the third"},
             {"_id": "131", "Title": "blach the forf"},
-            {"_id": "189", "Title": "https://marqo.ai/this_image_doesnt_too_exist.png"},  # bad as well
+            {"_id": 189, "Title": "Invalid ID"},
 
             {"_id": "109", "Title": "Sun person"},
             {"_id": "110", "Title": "Shark Shar"},
