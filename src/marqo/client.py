@@ -253,6 +253,14 @@ class Client:
         }
 
     def bulk_search(self, queries: List[Dict[str, Any]], device: Optional[str] = None) -> Dict[str, Any]:
+        """Run a non-empty batch of search queries.
+
+        Raises:
+            InvalidArgError: If no queries are provided or a query is invalid.
+        """
+        if not queries:
+            raise errors.InvalidArgError("bulk_search requires at least one query.")
+
         try:
             parsed_queries = [BulkSearchBody(**q) for q in queries]
         except error_wrappers.ValidationError as e:
