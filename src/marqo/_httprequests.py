@@ -152,12 +152,16 @@ class HttpRequests:
 
 
 def convert_to_marqo_error_and_raise(response: requests.Response, err: requests.exceptions.HTTPError) -> None:
-    """Raises a generic MarqoWebError for a given HTTPError"""
+    """Raise MarqoWebError, preserving the raw body for non-standard error responses."""
     try:
         response_msg = response.json()
+    except JSONDecodeError:
+        response_msg = None
+
+    if isinstance(response_msg, dict) and "code" in response_msg and "type" in response_msg:
         code = response_msg["code"]
         error_type = response_msg["type"]
-    except (JSONDecodeError, KeyError) as e:
+    else:
         response_msg = response.text
         code = "unhandled_error"
         error_type = "unhandled_error_type"

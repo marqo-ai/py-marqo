@@ -144,6 +144,20 @@ class TestHttpRequests(unittest.TestCase):
 
     local_urls = ["http://localhost:8882"]
     urls_to_test = local_urls + constants.CLOUD_API_ENDPOINTS
+
+    def test_non_object_json_error_preserves_status_and_body(self):
+        url = self.local_urls[0]
+        http = HttpRequests(Config(instance_mappings=DefaultInstanceMappings(url)))
+        for body in ('["Service unavailable"]', '"Service unavailable"', 'null'):
+            with self.subTest(body=body), requests_mock.Mocker() as mock:
+                mock.get(f'{url}/indexes', text=body, status_code=503)
+                with self.assertRaises(MarqoWebError) as raised:
+                    http.get('indexes')
+                self.assertEqual(raised.exception.status_code, 503)
+                self.assertEqual(raised.exception.message, body)
+                self.assertEqual(raised.exception.code, 'unhandled_error')
+                self.assertIsInstance(raised.exception.__cause__, requests.exceptions.HTTPError)
+
     def test_send_request_uses_correct_headers(self):
         """
         Every request should have the index name as header.
